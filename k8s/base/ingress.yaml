@@ -2,6 +2,9 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: odoo
+  annotations:
+    # <namespace>-<name>@kubernetescrd, the Middleware below
+    traefik.ingress.kubernetes.io/router.middlewares: noodle-compress@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
@@ -15,3 +18,13 @@ spec:
                 name: odoo
                 port:
                   name: http
+---
+# Odoo does not compress its responses, and its stylesheet bundle is close to
+# 1 MB. Compressed at the ingress it is an eighth of that, which is most of the
+# time to the first paint of the website on a slow connection.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: compress
+spec:
+  compress: {}

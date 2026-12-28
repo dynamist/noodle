@@ -152,10 +152,17 @@ sample: ## load sample datasets through the API with odooly (DATASETS=crm to lim
 
 ##@ Test
 
+# Traefik's Middleware is a CRD, so its schema is not in kubeconform's bundled
+# set. Resolve it from the community catalog rather than passing
+# -ignore-missing-schemas, which would accept any unknown kind, a typo included.
+CRD_SCHEMAS = https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+
 validate: ## validate the rendered manifests of all overlays
 	@touch k8s/overlays/local/config.local.env
+	@mkdir -p $(BUILD_DIR)/kubeconform-cache
 	@for overlay in k8s/overlays/*/; do \
-		mise exec -- kubectl kustomize $$overlay | mise exec -- kubeconform -strict -summary || exit 1; \
+		mise exec -- kubectl kustomize $$overlay | mise exec -- kubeconform -strict -summary \
+			-cache $(BUILD_DIR)/kubeconform-cache -schema-location default -schema-location '$(CRD_SCHEMAS)' || exit 1; \
 	done
 
 test-k8s: ## run the smoke, seed data and isolation tests in tests/k8s against the deployed odoo (PYTEST_ARGS="-m 'not slow'" for pytest)
