@@ -100,7 +100,7 @@ curl -s http://odoo.localhost/json/2/res.partner/search_read \
 | `make logs` / `make ps` | Follow odoo logs / show pods, ingress and volumes |
 | `make creds` | Print the credentials of the running odoo |
 | `make seed` | Copy `odoo/seed` into the pod and re-run seeding (`STEPS=users,apikeys`, `DATASETS=crm` to limit) |
-| `make upgrade` | Copy `addons/` into the pod and upgrade the changed modules, without a restart |
+| `make upgrade` | Copy `addons/` and `ADDONS` into the pod and upgrade the changed modules, without a restart |
 | `make sample` | Load the sample datasets through the API with odooly (`DATASETS=crm` to limit) |
 | `make shell` / `make odoo-shell` / `make psql` | bash, Odoo Python shell or psql in the odoo pod |
 | `make db-forward` | Forward PostgreSQL to `127.0.0.1:5432` |
@@ -110,7 +110,8 @@ curl -s http://odoo.localhost/json/2/res.partner/search_read \
 
 ## Custom Modules
 
-Put Dynamist modules in [`addons/`](addons/) and add them to `ODOO_MODULES`.
+Put Dynamist modules in [`addons/`](addons/) and add them to `ODOO_MODULES`. Modules of another repository are
+loaded from its checkout with `make up ADDONS=../addons-1`.
 They are built into the `dynamist/odoo` image and installed on the next
 `make up`. `make upgrade` loads changes to them into the running Odoo.
 
