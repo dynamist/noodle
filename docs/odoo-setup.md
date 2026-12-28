@@ -116,8 +116,7 @@ make up
 | `ODOO_DEMO_DATA` | `true` | Load demo data when the database is created |
 | `PGUSER` | `odoo` | PostgreSQL role of Odoo, not a superuser, may create databases (secret) |
 | `PGPASSWORD` | `supersecr3tpassw0rdfordatabase1` | Its password (secret) |
-| `POSTGRES_USER` | `postgres` | PostgreSQL superuser, not used by Odoo (secret) |
-| `POSTGRES_PASSWORD` | `supersecr3tpassw0rdforp0stgres1` | Its password (secret) |
+| `PGADMIN` | `postgres` | PostgreSQL superuser, not used by Odoo. It has the password of `PGUSER` (secret) |
 
 `ODOO_DEMO_DATA` only has an effect when the database is created, run
 `make reset` after changing it.
