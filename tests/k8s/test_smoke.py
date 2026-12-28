@@ -20,6 +20,12 @@ def test_login_page():
     assert requests.get(f"{ODOO_URL}/web/login", timeout=30).status_code == 200
 
 
+def test_responses_are_compressed():
+    """The ingress compresses what Odoo sends, see k8s/base/ingress.yaml."""
+    response = requests.get(f"{ODOO_URL}/web/login", headers={"Accept-Encoding": "gzip"}, timeout=30)
+    assert response.headers.get("Content-Encoding") == "gzip"
+
+
 def test_website_homepage():
     """The public website serves the homepage of addons/noodle_website."""
     response = requests.get(f"{ODOO_URL}/", timeout=30)
