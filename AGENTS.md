@@ -19,7 +19,8 @@ make reset                           # delete the noodle namespace and its data
 make destroy                         # delete the shared cluster (FORCE=1 if other apps run)
 make logs / make ps
 make seed STEPS=users,apikeys        # copy odoo/seed into the pod and re-run seed steps (DATASETS=crm)
-make upgrade                         # copy addons/ into the pod, upgrade the changed modules (no restart)
+make up ADDONS=../addons-1           # also load the modules of other checkouts (remembered in .k8s/addons)
+make upgrade                         # copy addons/ and ADDONS into the pod, upgrade the changed modules (no restart)
 make sample DATASETS=crm             # load sample datasets through the API with odooly
 make shell / make odoo-shell / make psql / make db-forward
 make console                         # odooly as admin (ODOOLY_ENV=<odooly.ini section>)
@@ -64,6 +65,8 @@ This runs shellcheck, ruff (check and format) for `odoo/seed`, yamllint and tapl
 - `Dockerfile` - one stage per Odoo source (`release-19`, `release-20`, `nightly`, `master`), picked by the `BASE`
   build arg, then adds `odoo/` and `addons/`
 - `scripts/build-args.sh` - maps `VERSION` to the build args, resolving the newest nightly deb or master commit
+- `scripts/stage-addons.sh` - collects the modules of `addons/` and of the `ADDONS` directories into
+  `.k8s/addons-stage`, the build context `addons` of the image and the source of `make upgrade`
 - `scripts/postgres-version.sh` - resolves `PG` to a PostgreSQL major version, at least the image's
   `MIN_PG_VERSION`
 - `odoo/entrypoint.sh` - runs `init-odoo.sh` and the banner, then the official `/entrypoint.sh`

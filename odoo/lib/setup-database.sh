@@ -147,6 +147,34 @@ upgrade_changed_addons() {
   odoo -d "$PGDATABASE" -u "$list" --stop-after-init --no-http
 }
 
+# Installing a theme_* module does not select it, a website only loads the
+# theme it has chosen. Choose the last theme in ODOO_MODULES for the default
+# website, as the theme picker of the website editor does.
+apply_theme() {
+  local theme current
+  theme=$(tr ',' '\n' <<< "$ODOO_MODULES" | grep '^theme_' | tail -1 || true)
+  if [ -z "$theme" ]; then
+    return
+  fi
+  current=$(psql -tAc "SELECT m.name FROM website w LEFT JOIN ir_module_module m ON m.id = w.theme_id
+    ORDER BY w.sequence, w.id LIMIT 1")
+  if [ "$current" = "$theme" ]; then
+    log "Theme ${theme} already chosen, skipping..."
+    return
+  fi
+
+  log "Choosing theme ${theme} for the default website"
+  NOODLE_THEME="$theme" odoo shell -d "$PGDATABASE" --no-http << 'PYTHON'
+import os
+
+website = env["website"].search([], order="sequence, id", limit=1)
+theme = env["ir.module.module"].search([("name", "=", os.environ["NOODLE_THEME"])])
+theme.ensure_one()
+theme.with_context(website_id=website.id, host_id=website.id).button_choose_theme()
+env.cr.commit()
+PYTHON
+}
+
 setup_database() {
   wait_for_db
   case "$(db_state)" in
@@ -158,6 +186,7 @@ setup_database() {
       install_missing_modules
       ;;
   esac
+  apply_theme
   record_addons_hash
 }
 

@@ -8,10 +8,32 @@ To install a module, add it to `ODOO_MODULES` (in `k8s/base/config.env` and
 for yourself) and run `make up`. Modules that are not installed yet are
 installed on every start.
 
+## Modules from another repository
+
+Modules that live in their own repository are loaded from its checkout, they
+are not copied into `addons/`:
+
+```bash
+make up ADDONS=../addons-1                # one directory of modules
+make up ADDONS="../addons-1 ../addons-2"  # or several
+make up ADDONS=                           # forget them again
+```
+
+`ADDONS` is remembered (in `.k8s/addons`), so `make up` and `make upgrade`
+keep using it. Every directory holds modules directly under it, as an OCA
+repository does. They are built into the image next to the modules of
+`addons/`, and a module with the same name in two directories is refused.
+Add the modules to install to `ODOO_MODULES`, for yourself in
+`k8s/overlays/local/config.local.env`.
+
+A `theme_*` module in `ODOO_MODULES` is also chosen as the theme of the
+default website. Installing a theme does not do that: a website only loads the
+theme it has chosen.
+
 ## Changing a module
 
 ```bash
-make upgrade    # copy addons/ into the pod, upgrade the modules that changed
+make upgrade    # copy addons/ and ADDONS into the pod, upgrade the modules that changed
 ```
 
 Odoo only loads the views, data and assets of an installed module again when
