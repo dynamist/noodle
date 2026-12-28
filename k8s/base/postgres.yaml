@@ -64,6 +64,8 @@ spec:
             # so initdb gets an empty directory
             - name: PGDATA
               value: /var/lib/postgresql/pgdata
+          # POSTGRES_USER and POSTGRES_PASSWORD of the superuser, and PGUSER and
+          # PGPASSWORD of Odoo's role, which postgres-init.sh creates
           envFrom:
             - secretRef:
                 name: odoo-secret
@@ -83,6 +85,13 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql
+            # Creates the role of Odoo when the data is initialised
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
   volumeClaimTemplates:
     - metadata:
         name: data

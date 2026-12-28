@@ -14,6 +14,8 @@ resources:
 configMapGenerator:
   - name: odoo-config
     envs: [config.env]
+  - name: postgres-init
+    files: [postgres-init.sh]
 secretGenerator:
   - name: odoo-secret
     envs: [secret.env]

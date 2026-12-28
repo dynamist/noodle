@@ -114,8 +114,10 @@ make up
 | `ODOO_ADMIN_PASSWD` | `supersecr3tmasterpassw0rdfordevelop1` | Master password, database manager (secret) |
 | `ODOO_MODULES` | `contacts,crm,sale_management,account,stock,project,hr,website,noodle_website` | Modules to install |
 | `ODOO_DEMO_DATA` | `true` | Load demo data when the database is created |
-| `PGUSER` / `POSTGRES_USER` | `odoo` | PostgreSQL user (secret) |
-| `PGPASSWORD` / `POSTGRES_PASSWORD` | `supersecr3tpassw0rdfordatabase1` | PostgreSQL password (secret) |
+| `PGUSER` | `odoo` | PostgreSQL role of Odoo, not a superuser, may create databases (secret) |
+| `PGPASSWORD` | `supersecr3tpassw0rdfordatabase1` | Its password (secret) |
+| `POSTGRES_USER` | `postgres` | PostgreSQL superuser, not used by Odoo (secret) |
+| `POSTGRES_PASSWORD` | `supersecr3tpassw0rdforp0stgres1` | Its password (secret) |
 
 `ODOO_DEMO_DATA` only has an effect when the database is created, run
 `make reset` after changing it.

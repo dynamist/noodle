@@ -20,6 +20,17 @@ wait_for_db() {
   log "Database is ready!"
 }
 
+# Odoo master refuses to run as a PostgreSQL superuser. The role is one in
+# data that an earlier noodle initialised, where it was the only role.
+check_role() {
+  local superuser
+  superuser=$(psql -d postgres -tAc "SELECT rolsuper FROM pg_roles WHERE rolname = current_user")
+  if [ "$superuser" = "t" ]; then
+    log "WARNING: the database role '${PGUSER}' is a PostgreSQL superuser, the data is from an older noodle"
+    log "WARNING: Odoo master refuses to start with it, run 'make reset' to delete the data, then 'make up' again"
+  fi
+}
+
 # Prints absent, partial or ready
 db_state() {
   local exists
@@ -177,6 +188,7 @@ PYTHON
 
 setup_database() {
   wait_for_db
+  check_role
   case "$(db_state)" in
     absent | partial) create_database ;;
     ready)
