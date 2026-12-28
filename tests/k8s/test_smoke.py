@@ -107,3 +107,16 @@ def test_postgres_version():
         pytest.skip("no NOODLE_POSTGRES, deploy with make up")
     version = kubectl("exec", "deploy/odoo", "--", "psql", "-tAc", "SHOW server_version_num").stdout.strip()
     assert int(version) // 10000 == int(expected)
+
+
+def test_odoo_is_not_a_postgres_superuser():
+    """Odoo master refuses a superuser role, see k8s/base/postgres-init.sh."""
+    role = kubectl(
+        "exec",
+        "deploy/odoo",
+        "--",
+        "psql",
+        "-tAc",
+        "SELECT rolsuper, rolcreatedb FROM pg_roles WHERE rolname = current_user",
+    ).stdout.strip()
+    assert role == "f|t"

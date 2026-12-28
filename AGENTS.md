@@ -110,6 +110,9 @@ This runs shellcheck, ruff (check and format) for `odoo/seed`, yamllint and tapl
   `seed_common.set_param()`)
 - Odoo 20: bearer API keys must have the route's scope (`rpc`), keys without a scope no longer work there
 - `res.users` groups are `group_ids` (not `groups_id`)
+- Odoo master refuses to run as a PostgreSQL superuser or as the user `postgres`: the superuser is `PGADMIN` (`postgres`), and
+  `k8s/base/postgres-init.sh` creates `odoo` as an ordinary role with `CREATEDB` when the data is initialised.
+  Data from before that has `odoo` as superuser, `make reset` to recreate it
 - Odoo reads config options from `ODOO_<OPTION>` env vars (e.g. `ODOO_WITH_DEMO`), do not name other variables like that
 - `odoo shell` rolls back when the piped script ends, seed code must `env.cr.commit()` (done in `run.py`)
 - Demo data is off by default, `--with-demo` loads it

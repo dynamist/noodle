@@ -76,6 +76,7 @@ Each app lives in its own namespace, see
 | Admin API key | `odoo-supersecr3tapikeyfordevelop1` |
 | Master password | `supersecr3tmasterpassw0rdfordevelop1` |
 | Postgres user / password | `odoo` / `supersecr3tpassw0rdfordatabase1` |
+| Postgres superuser (`PGADMIN`) | `postgres`, with the same password |
 | Test users | password `supersecr3tpassw0rdfordevelop1`, API key `<first name>-supersecr3tapikeyfordevelop1` |
 | Odoo demo users | `demo` / `demo`, `portal` / `portal` |
 
